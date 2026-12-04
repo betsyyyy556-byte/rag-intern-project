@@ -1,0 +1,13 @@
+.git
+.idea
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+data
+chroma_data
+tests
+*.json
+*.log
+uv.lock

@@ -1,0 +1,60 @@
+services:
+  rag-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      RAG_DATA_DIR: /app/data
+      CHROMA_PATH: /app/chroma_data
+
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:?请在.env中配置DEEPSEEK_API_KEY}"
+
+      LANGFUSE_TRACING_ENABLED: "true"
+      LANGFUSE_PUBLIC_KEY: "${LANGFUSE_PUBLIC_KEY:?请配置本地Langfuse Public Key}"
+      LANGFUSE_SECRET_KEY: "${LANGFUSE_SECRET_KEY:?请配置本地Langfuse Secret Key}"
+      LANGFUSE_BASE_URL: http://host.docker.internal:3000
+
+      OTEL_EXPORTER_MODE: otlp
+      OTEL_SERVICE_NAME: rag-intern-project
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+
+      HF_HOME: /models/huggingface
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./chroma_data:/app/chroma_data
+      - huggingface-cache:/models/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - otel-collector
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.140.0
+    command:
+      - --config=/etc/otelcol-contrib/config.yaml
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    depends_on:
+      - jaeger
+
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports:
+      - "16686:16686"
+
+volumes:
+  huggingface-cache:

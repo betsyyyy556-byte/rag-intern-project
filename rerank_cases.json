@@ -1,0 +1,14 @@
+[
+  {
+    "question": "RAG系统的基本工作流程是什么？",
+    "gold_chunk_id": "rag_intro"
+  },
+  {
+    "question": "Embedding在检索系统中有什么作用？",
+    "gold_chunk_id": "embedding_intro"
+  },
+  {
+    "question": "如何评估RAG系统的效果？",
+    "gold_chunk_id": "evaluation_intro"
+  }
+]

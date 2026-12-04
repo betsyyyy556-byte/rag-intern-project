@@ -1,0 +1,10 @@
+.env
+.venv/
+.idea/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+ragas_results.json
+embedding_report.json
+chroma_data/
